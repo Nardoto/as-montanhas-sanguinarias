@@ -256,11 +256,12 @@ dialog::backdrop{background:#090706e6}
   #luz p{order:-1;flex-basis:100%}
   .som-toast{left:.75rem;right:.75rem;bottom:.75rem;max-width:none}
 }
-/* Equalizador e Toast da Trilha Sonora Dinâmica */
-.som-btn{display:inline-flex;align-items:center;gap:.42rem}
-.som-btn[aria-pressed="true"]{color:#dfb568;background:#ffffff14}
+/* Equalizador e Toast da Trilha Sonora + Ambiência Dinâmica */
+.som-btn{display:inline-flex;align-items:center;gap:.44rem;border:1px solid transparent}
+.som-btn[aria-pressed="true"]{color:#dfb568;background:#dfb5681f;border-color:#dfb56855}
+.som-btn.mudo{opacity:.72}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;height:.85rem;width:.75rem}
-.eq b{display:block;width:2.5px;background:currentColor;border-radius:2px;height:30%;transition:height .25s}
+.eq b{display:block;width:2.5px;background:currentColor;border-radius:2px;height:32%;transition:height .25s}
 body.som-tocando .eq b:nth-child(1){animation:eqBar .85s ease-in-out infinite alternate}
 body.som-tocando .eq b:nth-child(2){animation:eqBar .62s ease-in-out .18s infinite alternate}
 body.som-tocando .eq b:nth-child(3){animation:eqBar .95s ease-in-out .32s infinite alternate}
@@ -475,8 +476,8 @@ body.som-tocando .eq b:nth-child(3){animation:eqBar .95s ease-in-out .32s infini
 <div class="som-toast" id="somToast" role="status" aria-live="polite">
   <span class="icone-nota" aria-hidden="true">&#9835;</span>
   <div class="txt-trilha">
-    <span class="cena-nome" id="toastCena">Ativar trilha sonora imersiva</span>
-    <span class="faixa-nome" id="toastFaixa">A música acompanha cada cena da leitura</span>
+    <span class="cena-nome" id="toastCena">Ativar trilha e sons ambientes</span>
+    <span class="faixa-nome" id="toastFaixa">Música, chuva, mar e vento acompanham a leitura</span>
   </div>
   <button class="mudo-rapido" id="toastAcao" title="Silenciar trilha" aria-label="Silenciar trilha" hidden>&#10005;</button>
 </div>
@@ -580,7 +581,6 @@ function checaHash(){
   else atualizaRolagem();
 }
 addEventListener('hashchange',checaHash);
-checaHash();
 
 /* Sumário e Lightbox */
 const ind=$('#indice'),luz=$('#luz');
@@ -611,66 +611,93 @@ $$('[data-vai]').forEach(b=>b.onclick=()=>mostraFoto(fotoIdx+ +b.dataset.vai));
 luz.addEventListener('keydown',e=>{if(e.key==='ArrowRight')mostraFoto(fotoIdx+1);if(e.key==='ArrowLeft')mostraFoto(fotoIdx-1)});
 
 /* ======================================================================
-   MOTOR DE TRILHA SONORA DINÂMICA COM CROSSFADE (EPIDEMIC SOUND)
+   MOTOR DUPLO DE ÁUDIO: TRILHA SONORA + SONS AMBIENTES SUTIS (EPIDEMIC SOUND)
    ====================================================================== */
 const BASE_TRILHAS='trilhas/';
+const CATALOGO_AMBIENTES={
+  'amb_vento_abismo':{n:'Vento gélido nas escarpas',v:0.17},
+  'amb_ondas_mar':{n:'Ondas do mar à noite',v:0.20},
+  'amb_praia_manha':{n:'Maré suave e brisa da manhã',v:0.19},
+  'amb_chuva':{n:'Chuva noturna nas pedras',v:0.21},
+  'amb_floresta_vento':{n:'Brisa nas árvores da estrada',v:0.18},
+  'amb_caverna':{n:'Gotas e ecos subterrâneos',v:0.20},
+  'amb_navio_mar':{n:'Casco de madeira e ondas',v:0.20},
+  'amb_tempestade_mar':{n:'Tempestade e vagalhões no mar',v:0.22},
+  'amb_taverna':{n:'Murmúrio de estalagem',v:0.15},
+  'amb_lareira':{n:'Brasas e fogo crepitando',v:0.19},
+  'amb_vento_nevasca':{n:'Vento de nevasca ártica',v:0.21}
+};
 const CATALOGO_TRILHAS={
-  '00_capa':{c:'As Montanhas Sanguinárias',t:"Clockmaster's Magic Pendulum",a:'Grant Newman'},
-  '01_mar_noturno':{c:'Noite no Mar Nascente',t:'The Changeing',a:'Christoffer Moe Ditlevsen'},
-  '02_manha_caldum':{c:'As Falésias e a Praia de Caldum',t:'In the Mystic Woods',a:'Spectacles Wallet and Watch'},
-  '03_chuva_pressagio':{c:'Presságio na Chuva',t:'Growing Doubt',a:'Wendel Scherer'},
-  '04_jornada_illius':{c:'Estradas de Draksilver e Illius',t:"Vagabond's Awakening",a:'Dian Shuai'},
-  '05_caverna_sino':{c:'Desafio nas Profundezas',t:'Outcast',a:'Jon Björk'},
-  '06_navio_fantasma':{c:'O Navio que se Repetia',t:'Flame',a:'Ruiqi Zhao'},
-  '07_batalha_serpentes':{c:'Emboscada e Fúria de Batalha',t:'Full Momentum',a:'Christoffer Moe Ditlevsen'},
-  '08_sala_trono':{c:'Templo da Aurora e Luz de Prata',t:'Risen',a:'Gavin Luke'},
-  '09_conves_estrelas':{c:'Vento e Fogueira no Convés',t:'River Walk',a:'Philip Ayers'},
-  '10_tempestade_mar':{c:'Tempestade de Solstício em Alto-Mar',t:'Clash at Sea',a:'Phoenix Tail'},
-  '11_eclipse_caveira':{c:'Sombras Antigas e Eclipse',t:'Creeping Anxiety',a:'Anna Dager'},
-  '12_fosso_hacashat':{c:'A Voz de Hacashat no Fosso',t:'Night of the Drowned',a:'Dream Cave'},
-  '13_taverna_porto':{c:'Taverna de Thallonian Harbor',t:'By the Tide',a:'Olof Kennemark'},
-  '14_coroa_mundo':{c:'Aurora na Coroa do Mundo',t:'I See You',a:'Hampus Naeselius'},
-  '15_mosteiro_mestre':{c:'O Bastão de Draksilver',t:'Circle of Stones',a:'Bonnie Grace'},
-  '16_chama_azul':{c:'Cinzas da Chama Azul',t:'Finding Melody',a:'Gavin Luke'},
-  '17_voz_bahamut':{c:'A Voz do Dragão de Platina',t:'Hymn to the Rising Sun',a:'Golden Anchor'},
-  '18_gelo_starkbite':{c:'Inverno Eterno de Starkbite',t:'Glacier',a:'Anna Dager'},
-  '19_queda_cristal':{c:'Uma Hora de Queda no Abismo',t:'One Way North',a:'Jon Sumner'},
-  '20_queda_zariel':{c:'O Arcanjo que Desobedeceu',t:'Terra Requiem',a:'Dian Shuai'},
-  '21_montanhas_sangue':{c:'Diante das Montanhas Sanguinárias',t:'The Crimson Moon',a:'Dian Shuai'},
-  '22_vigilia_sombra':{c:'A Sombra na Parede',t:'Tvivel',a:'Hanna Ekström'},
-  '23_codice_ethernia':{c:'O Códice de Ethernia',t:'Memories of Pompeii',a:'Cercles Nouvelles'}
+  '00_capa':{c:'As Montanhas Sanguinárias',t:"Clockmaster's Magic Pendulum",a:'Grant Newman',amb:'amb_vento_abismo'},
+  '01_mar_noturno':{c:'Noite no Mar Nascente',t:'The Changeing',a:'Christoffer Moe Ditlevsen',amb:'amb_ondas_mar'},
+  '02_manha_caldum':{c:'As Falésias e a Praia de Caldum',t:'In the Mystic Woods',a:'Spectacles Wallet and Watch',amb:'amb_praia_manha'},
+  '03_chuva_pressagio':{c:'Presságio na Chuva',t:'Growing Doubt',a:'Wendel Scherer',amb:'amb_chuva'},
+  '04_jornada_illius':{c:'Estradas de Draksilver e Illius',t:"Vagabond's Awakening",a:'Dian Shuai',amb:'amb_floresta_vento'},
+  '05_caverna_sino':{c:'Desafio nas Profundezas',t:'Outcast',a:'Jon Björk',amb:'amb_caverna'},
+  '06_navio_fantasma':{c:'O Navio que se Repetia',t:'Flame',a:'Ruiqi Zhao',amb:'amb_navio_mar'},
+  '07_batalha_serpentes':{c:'Emboscada e Fúria de Batalha',t:'Full Momentum',a:'Christoffer Moe Ditlevsen',amb:'amb_floresta_vento'},
+  '08_sala_trono':{c:'Templo da Aurora e Luz de Prata',t:'Risen',a:'Gavin Luke',amb:'amb_lareira'},
+  '09_conves_estrelas':{c:'Vento e Fogueira no Convés',t:'River Walk',a:'Philip Ayers',amb:'amb_navio_mar'},
+  '10_tempestade_mar':{c:'Tempestade de Solstício em Alto-Mar',t:'Clash at Sea',a:'Phoenix Tail',amb:'amb_tempestade_mar'},
+  '11_eclipse_caveira':{c:'Sombras Antigas e Eclipse',t:'Creeping Anxiety',a:'Anna Dager',amb:'amb_vento_abismo'},
+  '12_fosso_hacashat':{c:'A Voz de Hacashat no Fosso',t:'Night of the Drowned',a:'Dream Cave',amb:'amb_caverna'},
+  '13_taverna_porto':{c:'Taverna de Thallonian Harbor',t:'By the Tide',a:'Olof Kennemark',amb:'amb_taverna'},
+  '14_coroa_mundo':{c:'Aurora na Coroa do Mundo',t:'I See You',a:'Hampus Naeselius',amb:'amb_vento_nevasca'},
+  '15_mosteiro_mestre':{c:'O Bastão de Draksilver',t:'Circle of Stones',a:'Bonnie Grace',amb:'amb_floresta_vento'},
+  '16_chama_azul':{c:'Cinzas da Chama Azul',t:'Finding Melody',a:'Gavin Luke',amb:'amb_lareira'},
+  '17_voz_bahamut':{c:'A Voz do Dragão de Platina',t:'Hymn to the Rising Sun',a:'Golden Anchor',amb:'amb_vento_abismo'},
+  '18_gelo_starkbite':{c:'Inverno Eterno de Starkbite',t:'Glacier',a:'Anna Dager',amb:'amb_vento_nevasca'},
+  '19_queda_cristal':{c:'Uma Hora de Queda no Abismo',t:'One Way North',a:'Jon Sumner',amb:'amb_vento_abismo'},
+  '20_queda_zariel':{c:'O Arcanjo que Desobedeceu',t:'Terra Requiem',a:'Dian Shuai',amb:'amb_lareira'},
+  '21_montanhas_sangue':{c:'Diante das Montanhas Sanguinárias',t:'The Crimson Moon',a:'Dian Shuai',amb:'amb_vento_nevasca'},
+  '22_vigilia_sombra':{c:'A Sombra na Parede',t:'Tvivel',a:'Hanna Ekström',amb:'amb_lareira'},
+  '23_codice_ethernia':{c:'O Códice de Ethernia',t:'Memories of Pompeii',a:'Cercles Nouvelles',amb:'amb_lareira'}
 };
 
-const VOL_MAX=0.38;
+const VOL_MUSICA=0.38;
+const PRECISA_WEB_AUDIO=(()=>{try{const a=new Audio();a.volume=0.5;return a.volume!==0.5}catch(e){return false}})();
 let somMudo=localStorage.getItem('ms_som_mudo')==='1';
 let somDesbloqueado=false;
 let trilhaDesejada='00_capa';
 let trilhaTocando='';
+let ambTocando='';
 let deckAtual=null;
+let deckAmbAtual=null;
 const decksSaindo=new Set();
+const decksAmbSaindo=new Set();
 let timerFade=null,timerDebounce=null,timerToast=null;
 let audioCtx=null;
 
 const btnSom=$('#btnSom'),somToast=$('#somToast'),toastCena=$('#toastCena'),toastFaixa=$('#toastFaixa'),toastAcao=$('#toastAcao');
 
-function criaDeck(slug){
+function garanteContextoAtivo(){
+  if(!PRECISA_WEB_AUDIO||!(window.AudioContext||window.webkitAudioContext)) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+  }catch(e){}
+}
+
+function criaDeck(slug,volAlvoMax){
   const el=new Audio(BASE_TRILHAS+slug+'.mp3');
   el.loop=true;
   el.preload='auto';
   let ganho=null;
-  if(location.protocol.startsWith('http')&&(window.AudioContext||window.webkitAudioContext)){
+  if(PRECISA_WEB_AUDIO&&location.protocol.startsWith('http')){
     try{
-      if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      const src=audioCtx.createMediaElementSource(el);
-      ganho=audioCtx.createGain();
-      ganho.gain.value=0;
-      src.connect(ganho);
-      ganho.connect(audioCtx.destination);
+      garanteContextoAtivo();
+      if(audioCtx){
+        const src=audioCtx.createMediaElementSource(el);
+        ganho=audioCtx.createGain();
+        ganho.gain.value=0;
+        src.connect(ganho);
+        ganho.connect(audioCtx.destination);
+      }
     }catch(e){ganho=null}
   }
   if(!ganho) el.volume=0;
   return {
-    slug,el,ganho,vol:0,
+    slug,el,ganho,vol:0,max:volAlvoMax,
     setVol(v){
       this.vol=Math.max(0,Math.min(1,v));
       if(this.ganho) this.ganho.gain.value=this.vol;
@@ -681,70 +708,97 @@ function criaDeck(slug){
 
 function mostraToastTrilha(slug,convite=false){
   const info=CATALOGO_TRILHAS[slug]||CATALOGO_TRILHAS['00_capa'];
+  const ambInfo=CATALOGO_AMBIENTES[info.amb];
+  const sufixoAmb=ambInfo?(' • '+ambInfo.n):'';
   clearTimeout(timerToast);
   if(convite){
     somToast.classList.add('convite','visivel');
-    toastCena.textContent='Tocar trilha sonora da leitura';
-    toastFaixa.textContent=info.c+' • '+info.t;
+    toastCena.textContent='Tocar trilha e ambiente da leitura';
+    toastFaixa.textContent=info.c+sufixoAmb;
     toastAcao.hidden=true;
     return;
   }
   somToast.classList.remove('convite');
   toastCena.textContent=info.c;
-  toastFaixa.textContent=info.t+' — '+info.a;
+  toastFaixa.textContent=info.t+(ambInfo?(' • '+ambInfo.n):(' — '+info.a));
   toastAcao.hidden=false;
   somToast.classList.add('visivel');
-  timerToast=setTimeout(()=>somToast.classList.remove('visivel'),4200);
+  timerToast=setTimeout(()=>somToast.classList.remove('visivel'),4600);
 }
 
 function atualizaUiSom(){
   const ativo=!somMudo&&somDesbloqueado;
-  btnSom.setAttribute('aria-pressed',(!somMudo)?'true':'false');
+  btnSom.setAttribute('aria-pressed',ativo?'true':'false');
   document.body.classList.toggle('som-tocando',ativo);
   if(somMudo) somToast.classList.remove('visivel','convite');
   else if(!somDesbloqueado) mostraToastTrilha(trilhaDesejada,true);
 }
 
-function passoCrossfade(){
-  let emMovimento=false;
-  const passo=0.015;
-  if(deckAtual){
-    const alvo=somMudo?0:VOL_MAX;
-    if(Math.abs(deckAtual.vol-alvo)>0.004){
-      deckAtual.setVol(deckAtual.vol+(deckAtual.vol<alvo?passo:-passo*1.6));
-      emMovimento=true;
+function avancaDeck(atual,saindo,passoUp,passoDown){
+  let mov=false;
+  if(atual){
+    const alvo=somMudo?0:atual.max;
+    if(Math.abs(atual.vol-alvo)>0.004){
+      atual.setVol(atual.vol+(atual.vol<alvo?passoUp:-passoDown));
+      mov=true;
     }else{
-      deckAtual.setVol(alvo);
-      if(alvo===0&&!deckAtual.el.paused) deckAtual.el.pause();
+      atual.setVol(alvo);
+      if(alvo===0&&!atual.el.paused) atual.el.pause();
     }
   }
-  for(const d of decksSaindo){
-    if(d.vol>0.006){
-      d.setVol(d.vol-passo);
-      emMovimento=true;
+  for(const d of saindo){
+    if(d.vol>0.005){
+      d.setVol(d.vol-passoDown);
+      mov=true;
     }else{
       d.setVol(0);
       d.el.pause();
       d.el.removeAttribute('src');
       d.el.load();
-      decksSaindo.delete(d);
+      saindo.delete(d);
     }
   }
-  if(!emMovimento&&timerFade){clearInterval(timerFade);timerFade=null}
+  return mov;
+}
+
+function passoCrossfade(){
+  const m1=avancaDeck(deckAtual,decksSaindo,0.015,0.022);
+  const m2=avancaDeck(deckAmbAtual,decksAmbSaindo,0.008,0.012);
+  if(!m1&&!m2&&timerFade){clearInterval(timerFade);timerFade=null}
 }
 
 function iniciaLoopFade(){if(!timerFade) timerFade=setInterval(passoCrossfade,50)}
 
+function trocaParaAmbiente(ambSlug){
+  if(somMudo||!somDesbloqueado) return;
+  const ambInfo=CATALOGO_AMBIENTES[ambSlug];
+  if(!ambInfo) return;
+  if(deckAmbAtual&&deckAmbAtual.slug===ambSlug){
+    deckAmbAtual.max=ambInfo.v;
+    if(deckAmbAtual.el.paused) deckAmbAtual.el.play().catch(()=>{});
+    iniciaLoopFade();
+    return;
+  }
+  if(deckAmbAtual) decksAmbSaindo.add(deckAmbAtual);
+  const novoAmb=criaDeck(ambSlug,ambInfo.v);
+  deckAmbAtual=novoAmb;
+  ambTocando=ambSlug;
+  novoAmb.el.play().then(()=>iniciaLoopFade()).catch(()=>{});
+}
+
 function trocaParaTrilha(slug,mostrarAviso=true){
   if(somMudo||!somDesbloqueado) return;
-  if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+  garanteContextoAtivo();
+  const info=CATALOGO_TRILHAS[slug]||CATALOGO_TRILHAS['00_capa'];
+  if(info.amb) trocaParaAmbiente(info.amb);
   if(deckAtual&&deckAtual.slug===slug){
     if(deckAtual.el.paused) deckAtual.el.play().catch(()=>{});
+    atualizaUiSom();
     iniciaLoopFade();
     return;
   }
   if(deckAtual) decksSaindo.add(deckAtual);
-  const novo=criaDeck(slug);
+  const novo=criaDeck(slug,VOL_MUSICA);
   deckAtual=novo;
   trilhaTocando=slug;
   novo.el.play().then(()=>{
@@ -755,6 +809,7 @@ function trocaParaTrilha(slug,mostrarAviso=true){
     somDesbloqueado=false;
     deckAtual=null;
     trilhaTocando='';
+    if(deckAmbAtual){deckAmbAtual.el.pause();deckAmbAtual=null;ambTocando=''}
     atualizaUiSom();
   });
 }
@@ -769,23 +824,28 @@ function defineTrilhaCena(slug){
   }
   if(somMudo) return;
   clearTimeout(timerDebounce);
-  timerDebounce=setTimeout(()=>trocaParaTrilha(trilhaDesejada,true),380);
+  timerDebounce=setTimeout(()=>trocaParaTrilha(trilhaDesejada,true),350);
 }
 
 function desbloqueiaAudio(){
   if(somDesbloqueado||somMudo) return;
   somDesbloqueado=true;
+  garanteContextoAtivo();
   trocaParaTrilha(trilhaDesejada,true);
 }
 
 btnSom.onclick=(e)=>{
   e.stopPropagation();
-  somMudo=!somMudo;
-  localStorage.setItem('ms_som_mudo',somMudo?'1':'0');
-  if(!somMudo){
+  const ativo=!somMudo&&somDesbloqueado;
+  if(!ativo){
+    somMudo=false;
     somDesbloqueado=true;
+    localStorage.setItem('ms_som_mudo','0');
+    garanteContextoAtivo();
     trocaParaTrilha(trilhaDesejada,true);
   }else{
+    somMudo=true;
+    localStorage.setItem('ms_som_mudo','1');
     atualizaUiSom();
     iniciaLoopFade();
   }
@@ -799,11 +859,19 @@ toastAcao.onclick=(e)=>{
   iniciaLoopFade();
 };
 
-somToast.onclick=()=>{if(!somDesbloqueado&&!somMudo) desbloqueiaAudio()};
+somToast.onclick=()=>{
+  somMudo=false;
+  localStorage.setItem('ms_som_mudo','0');
+  if(!somDesbloqueado){
+    somDesbloqueado=true;
+    garanteContextoAtivo();
+    trocaParaTrilha(trilhaDesejada,true);
+  }
+};
 
 for(const ev of ['click','keydown','touchend']){
   addEventListener(ev,(e)=>{
-    if(e.target.closest('#btnSom,#toastAcao')) return;
+    if(e.target&&e.target.closest&&e.target.closest('#btnSom,#toastAcao,#somToast')) return;
     if(!somDesbloqueado&&!somMudo) desbloqueiaAudio();
   },{passive:true});
 }
@@ -812,6 +880,7 @@ $('.cofre-mestre')?.addEventListener('toggle',e=>{
   defineTrilhaCena(e.target.open?'22_vigilia_sombra':'23_codice_ethernia');
 });
 
+checaHash();
 atualizaRolagem();
 atualizaUiSom();
 </script>
