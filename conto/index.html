@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>As Montanhas Sanguinárias</title>
 <meta name="description" content="O conto ilustrado da nossa campanha: do torneio de Illius até alguém surgir na neve.">
 <meta property="og:type" content="article">
@@ -75,43 +75,55 @@ h1{font-size:clamp(3.9rem,12.5vw,11rem);letter-spacing:-.015em}
 footer{max-width:42rem;margin:0 auto;padding:5rem 1.25rem 7rem;text-align:center;color:var(--fraco);font-size:.92em}
 
 /* Seis anéis e controle de som: cinco acendem durante a leitura, o sexto só no fim. */
-.barra-fixa{position:fixed;z-index:5;top:.8rem;right:.8rem;display:flex;align-items:center;gap:.45rem}
-.aneis,.som-pilula{display:flex;align-items:center;gap:.36rem;padding:.6rem .9rem;border-radius:2rem;background:#140f0ed9;backdrop-filter:blur(8px);border:1px solid #ffffff1a;color:#f3e8d8;font-size:1rem;line-height:1}
+.icone{width:1.1rem;height:1.1rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.barra-fixa{position:fixed;z-index:15;top:calc(.75rem + env(safe-area-inset-top,0px));right:.75rem;display:flex;align-items:center;gap:.45rem;transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .24s ease}
+body.cromia-oculta .barra-fixa{transform:translateY(-140%);opacity:0;pointer-events:none}
+@media(min-width:760px){body.cromia-oculta .barra-fixa{transform:none;opacity:1;pointer-events:auto}}
+.aneis,.som-pilula{display:flex;align-items:center;gap:.36rem;min-height:2.65rem;padding:.5rem .9rem;border-radius:2rem;background:#140f0ee6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff1f;color:#f3e8d8;font-size:1rem;line-height:1}
 .som-pilula[aria-pressed="true"]{color:#dfb568;background:#dfb56822;border-color:#dfb56866}
 .som-pilula.mudo{opacity:.72}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;height:.85rem;width:.75rem}
-.eq b{display:block;width:2.5px;background:currentColor;border-radius:2px;height:30%}
+.eq b{display:block;width:2.5px;background:currentColor;border-radius:2px;height:100%;transform:scaleY(.3);transform-origin:bottom}
 body.som-tocando .eq b:nth-child(1){animation:eqBar .85s ease-in-out infinite alternate}
 body.som-tocando .eq b:nth-child(2){animation:eqBar .62s ease-in-out .18s infinite alternate}
 body.som-tocando .eq b:nth-child(3){animation:eqBar .95s ease-in-out .32s infinite alternate}
-@keyframes eqBar{0%{height:26%}100%{height:100%}}
-.som-toast{position:fixed;z-index:5;left:1rem;bottom:1rem;max-width:22rem;display:flex;align-items:center;gap:.7rem;padding:.58rem .95rem;border-radius:1.6rem;background:#130e0de6;backdrop-filter:blur(10px);border:1px solid #dfb56845;color:#f3e8d8;font-size:.86rem;line-height:1.25;box-shadow:0 10px 28px #00000066;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+@keyframes eqBar{0%{transform:scaleY(.26)}100%{transform:scaleY(1)}}
+.som-toast{position:fixed;z-index:15;left:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));max-width:22.5rem;display:flex;align-items:center;gap:.65rem;padding:.54rem .75rem .54rem .92rem;border-radius:1.6rem;background:#130e0df0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #dfb5684d;color:#f3e8d8;font-size:.85rem;line-height:1.25;box-shadow:0 10px 28px #00000066;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .38s ease,transform .38s ease}
 .som-toast.visivel{opacity:1;transform:translateY(0);pointer-events:auto}
 .som-toast.convite{cursor:pointer;border-color:#dfb56899}
-.som-toast .icone-nota{color:#dfb568;font-size:1.1rem}
+.som-toast .icone-nota{color:#dfb568;flex-shrink:0}
 .som-toast .txt-trilha{min-width:0;flex:1}
 .som-toast .cena-nome{display:block;font-weight:700;color:#dfb568;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.som-toast .faixa-nome{display:block;color:#cbbba8;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.som-toast .mudo-rapido{color:#b7a692;padding:.2rem .35rem;border-radius:1rem;font-size:.82rem}
-.aneis i{width:.95rem;height:.95rem;border-radius:50%;border:3px solid #6b605a;transition:border-color .8s,box-shadow .8s}
-.aneis i.on{border-color:var(--c);box-shadow:0 0 9px var(--c)}
-.aneis span{margin-left:.4rem;font-weight:600}
+.som-toast .faixa-nome{display:block;color:#cbbba8;font-size:.79rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.som-toast .mudo-rapido{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;color:#cbbba8;border-radius:50%;flex-shrink:0}
+.som-toast .mudo-rapido:hover{color:#fff;background:#ffffff1a}
+.aneis i{width:.88rem;height:.88rem;border-radius:50%;border:2.5px solid #6b605a;transition:border-color .8s,background-color .8s}
+.aneis i.on{border-color:var(--c);background:var(--c)}
+.aneis span{margin-left:.35rem;font-weight:600}
 dialog{border:0;padding:0;color:#f3e8d8;background:#191413;max-width:none;max-height:none}
-dialog::backdrop{background:#0c0908e6}
-#indice{margin:0 0 0 auto;width:min(27rem,100vw);height:100dvh;padding:1.2rem 1.6rem 3rem;overflow:auto}
-#indice h3{font-size:2.6rem;margin:.4rem 0 1.2rem}
+dialog::backdrop{background:#0c0908d9}
+#indice{margin:0 0 0 auto;width:min(27rem,100vw);height:100dvh;padding:1.2rem 1.4rem calc(2.5rem + env(safe-area-inset-bottom,0px));overflow:auto;-webkit-overflow-scrolling:touch}
+#indice h3{font-size:2.4rem;margin:.3rem 0 1.1rem}
 #indice ol{list-style:none;margin:0;padding:0}
-#indice a{display:block;padding:.55rem 0;color:inherit;text-decoration:none;font:400 1.55rem/1.1 Gotisch,serif}
+#indice a{display:block;padding:.58rem 0;color:inherit;text-decoration:none;font:400 1.52rem/1.1 Gotisch,serif}
 #indice a:hover{color:#ff9a78}
-#indice a span{display:block;font:400 .95rem/1.3 Alegreya,serif;color:#b5a592}
-.fecha{float:right;padding:.4rem .9rem;border:1px solid #b5a592;border-radius:2rem;font-size:1rem}
-#luz{width:100vw;height:100dvh;background:#0c0908}
-#luz[open]{display:grid;grid-template-rows:1fr auto;padding:1rem}
+#indice a span{display:block;font:400 .93rem/1.3 Alegreya,serif;color:#b5a592}
+.fecha{float:right;min-height:2.35rem;padding:.4rem .9rem;border:1px solid #b5a592;border-radius:2rem;font-size:.92rem;font-weight:700}
+#luz{width:100vw;height:100dvh;margin:0;background:#0c0908}
+#luz[open]{display:grid;grid-template-rows:1fr auto;padding:calc(.75rem + env(safe-area-inset-top,0px)) .85rem calc(.75rem + env(safe-area-inset-bottom,0px))}
 #luz img{width:100%;height:100%;min-height:0;object-fit:contain}
-#luz .barra{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding-top:.8rem;font-size:1.05rem;line-height:1.3}
+#luz .barra{display:flex;gap:.75rem;justify-content:space-between;align-items:center;padding-top:.75rem;font-size:.95rem;line-height:1.3}
 #luz p{margin:0;flex:1;text-align:center;font-style:italic}
-#luz .barra button{padding:.5rem 1rem;border:1px solid #b5a592;border-radius:2rem}
-@media(max-width:640px){.aneis span,.som-pilula span:last-child{display:none}.grade{display:grid;grid-template-columns:1fr 1fr}.ret{max-width:none}#luz .barra{flex-wrap:wrap}#luz p{order:-1;flex-basis:100%}.som-toast{left:.75rem;right:.75rem;bottom:.75rem;max-width:none}}
+#luz .barra button{min-height:2.4rem;padding:.42rem .95rem;border:1px solid #b5a592;border-radius:2rem;font-weight:700}
+@media(max-width:640px){
+  .aneis span,.som-pilula span:last-child{display:none}
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .ret{max-width:none}
+  #indice{margin:auto 0 0;width:100vw;height:auto;max-height:84dvh;border-radius:18px 18px 0 0;border-top:1px solid #3b2e2a}
+  #luz .barra{flex-wrap:wrap}
+  #luz p{order:-1;flex-basis:100%;font-size:.88rem}
+  .som-toast{left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));max-width:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
 @media print{.barra-fixa,.som-toast,dialog,.ler,.ler-sec{display:none}}
 </style>
@@ -149,14 +161,16 @@ dialog::backdrop{background:#0c0908e6}
 <section class="gente" data-tema="noite" data-trilha="23_codice_ethernia"><h3>Quem eles encontraram no caminho</h3><div class="grade"><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Liana Drakon"><img src="../imagens/p_liana.webp" srcset="../imagens/p_liana-p.webp 800w, ../imagens/p_liana.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Liana Drakon" loading="lazy" decoding="async"></button><figcaption><b>Liana Drakon</b>Pulou no mar.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de General Arjhan"><img src="../imagens/p_arjhan.webp" srcset="../imagens/p_arjhan-p.webp 800w, ../imagens/p_arjhan.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de General Arjhan" loading="lazy" decoding="async"></button><figcaption><b>General Arjhan</b>Fala pouco.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Uglar Bacon"><img src="../imagens/p_uglar.webp" srcset="../imagens/p_uglar-p.webp 800w, ../imagens/p_uglar.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Uglar Bacon" loading="lazy" decoding="async"></button><figcaption><b>Uglar Bacon</b>Saiu às pressas de Caldum.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de O mestre de Draksilver"><img src="../imagens/p_mestre.webp" srcset="../imagens/p_mestre-p.webp 800w, ../imagens/p_mestre.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de O mestre de Draksilver" loading="lazy" decoding="async"></button><figcaption><b>O mestre de Draksilver</b>Varre o pátio.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de A tartaruga dragão"><img src="../imagens/p_tartaruga.webp" srcset="../imagens/p_tartaruga-p.webp 800w, ../imagens/p_tartaruga.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de A tartaruga dragão" loading="lazy" decoding="async"></button><figcaption><b>A tartaruga dragão</b>Voltou para casa.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Estéropes"><img src="../imagens/p_esteropes.webp" srcset="../imagens/p_esteropes-p.webp 800w, ../imagens/p_esteropes.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Estéropes" loading="lazy" decoding="async"></button><figcaption><b>Estéropes</b>Guarda a Coroa do Mundo.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de O homem-serpente rebelde"><img src="../imagens/p_rebelde.webp" srcset="../imagens/p_rebelde-p.webp 800w, ../imagens/p_rebelde.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de O homem-serpente rebelde" loading="lazy" decoding="async"></button><figcaption><b>O homem-serpente rebelde</b>Eram quarenta.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Slander"><img src="../imagens/p_slander.webp" srcset="../imagens/p_slander-p.webp 800w, ../imagens/p_slander.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Slander" loading="lazy" decoding="async"></button><figcaption><b>Slander</b>Nada pessoal.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Hacashat"><img src="../imagens/p_hacashat.webp" srcset="../imagens/p_hacashat-p.webp 800w, ../imagens/p_hacashat.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Hacashat" loading="lazy" decoding="async"></button><figcaption><b>Hacashat</b>A luva.</figcaption></figure><figure class="ret"><button class="abre" aria-label="Ampliar retrato de Zariel"><img src="../imagens/p_zariel.webp" srcset="../imagens/p_zariel-p.webp 800w, ../imagens/p_zariel.webp 1344w" sizes="(min-width:900px) 33vw, 50vw" width="1344" height="756" alt="Retrato de Zariel" loading="lazy" decoding="async"></button><figcaption><b>Zariel</b>A mão.</figcaption></figure></div></section>
 </main>
 <footer>Conto baseado nas anotações e no livro da campanha As Montanhas Sanguinárias, jogada entre 2017 e 2020. Trilhas sonoras licenciadas via Epidemic Sound. &bull; <a href="../" style="color:var(--tinta)">Abrir Edição Literária Completa (Romance + O Códice de Ethernia)</a></footer>
-<div class="som-toast" id="somToast" role="status" aria-live="polite"><span class="icone-nota" aria-hidden="true">&#9835;</span><div class="txt-trilha"><span class="cena-nome" id="toastCena">Ativar trilha e sons ambientes</span><span class="faixa-nome" id="toastFaixa">Música, chuva, mar e vento acompanham a leitura</span></div><button class="mudo-rapido" id="toastAcao" title="Silenciar trilha" aria-label="Silenciar trilha" hidden>&#10005;</button></div>
+<div class="som-toast" id="somToast" role="status" aria-live="polite"><svg class="icone icone-nota" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><div class="txt-trilha"><span class="cena-nome" id="toastCena">Tocar trilha e sons ambientes</span><span class="faixa-nome" id="toastFaixa">Música, chuva, mar e vento acompanham a leitura</span></div><button class="mudo-rapido" id="toastAcao" type="button" title="Dispensar ou silenciar trilha" aria-label="Dispensar ou silenciar trilha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <dialog id="indice" aria-label="Capítulos"><button class="fecha" data-fecha>Fechar</button><h3>Capítulos</h3><ol><li><a href="#c0"><span>Prólogo</span>O que sobrou da guerra</a></li><li><a href="#c1"><span>Capítulo 1</span>A elfa que pulou</a></li><li><a href="#c2"><span>Capítulo 2</span>Três horas</a></li><li><a href="#c3"><span>Capítulo 3</span>Os que sobraram</a></li><li><a href="#c4"><span>Capítulo 4</span>O navio que se repetia</a></li><li><a href="#c5"><span>Capítulo 5</span>O píer</a></li><li><a href="#c6"><span>Capítulo 6</span>O rei e o degolado</a></li><li><a href="#c7"><span>Capítulo 7</span>O preço das coisas</a></li><li><a href="#c8"><span>Capítulo 8</span>Meio-dia</a></li><li><a href="#c9"><span>Capítulo 9</span>A voz no poço</a></li><li><a href="#c10"><span>Capítulo 10</span>Northgate não dá nada de graça</a></li><li><a href="#c11"><span>Capítulo 11</span>O que o sangue abre</a></li><li><a href="#c12"><span>Capítulo 12</span>O mestre e as semanas</a></li><li><a href="#c13"><span>Capítulo 13</span>A chama azul</a></li><li><a href="#c14"><span>Capítulo 14</span>A fita vermelha</a></li><li><a href="#c15"><span>Capítulo 15</span>Starkbite</a></li><li><a href="#c16"><span>Capítulo 16</span>O poço</a></li><li><a href="#c17"><span>Capítulo 17</span>O anjo que desobedeceu</a></li><li><a href="#c18"><span>Capítulo 18</span>Alguém na neve</a></li></ol></dialog>
-<dialog id="luz" aria-label="Imagem ampliada"><img alt=""><div class="barra"><button data-vai="-1">Anterior</button><p></p><button data-vai="1">Próxima</button><button data-fecha>Fechar</button></div></dialog>
+<dialog id="luz" aria-label="Imagem ampliada"><img src="../imagens/capa-p.webp" alt="Ilustração ampliada"><div class="barra"><button data-vai="-1">Anterior</button><p></p><button data-vai="1">Próxima</button><button data-fecha>Fechar</button></div></dialog>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const temas=$$('[data-tema]').filter(x=>x!==document.body),marcosTrilha=$$('[data-trilha]'),aneis=$$('.aneis i'),conto=$('#c0'),fim=$('.final');
-let espera=false;
-function rola(){espera=false;const m=innerHeight*.55,la=innerHeight*.58;let t='noite',tr='00_capa';
+let espera=false,ultY=scrollY,acumY=0;
+function rola(){espera=false;const y=scrollY,dy=y-ultY;ultY=y;
+ if(innerWidth<760){if(y<160||(innerHeight+y)>=(document.documentElement.scrollHeight-120)){document.body.classList.remove('cromia-oculta');acumY=0}else if(dy>0){acumY=Math.max(0,acumY)+dy;if(acumY>30)document.body.classList.add('cromia-oculta')}else if(dy<0){acumY=Math.min(0,acumY)+dy;if(acumY<-15)document.body.classList.remove('cromia-oculta')}}
+ const m=innerHeight*.55,la=innerHeight*.58;let t='noite',tr='00_capa';
  for(const s of temas)if(s.getBoundingClientRect().top<m)t=s.dataset.tema;
  for(const s of marcosTrilha)if(s.getBoundingClientRect().top<=la)tr=s.dataset.trilha;
  if(document.body.dataset.tema!==t)document.body.dataset.tema=t;
@@ -168,7 +182,8 @@ const ind=$('#indice'),luz=$('#luz'),fotos=$$('.abre');let n=0;
 $('#abreIndice').onclick=()=>ind.showModal();
 $$('#indice a').forEach(a=>a.addEventListener('click',()=>ind.close()));
 $$('[data-fecha]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-for(const d of [ind,luz])d.addEventListener('click',e=>{if(e.target===d&&d===ind&&e.clientX<d.getBoundingClientRect().left)d.close()});
+ind.addEventListener('click',e=>{if(e.target===ind)ind.close()});
+luz.addEventListener('click',e=>{if(e.target===luz||e.target.tagName==='IMG')luz.close()});
 function mostra(i){n=(i+fotos.length)%fotos.length;const g=$('img',fotos[n]),b=fotos[n].nextElementSibling,t=$('b',b);$('img',luz).src=g.getAttribute('src');$('img',luz).alt=g.alt;$('p',luz).textContent=t?t.textContent:b.textContent}
 fotos.forEach((f,i)=>f.onclick=()=>{mostra(i);luz.showModal()});
 $$('[data-vai]').forEach(b=>b.onclick=()=>mostra(n+ +b.dataset.vai));
@@ -221,6 +236,7 @@ const VOL_MUSICA=0.38;
 const PRECISA_WEB_AUDIO=(()=>{try{const a=new Audio();a.volume=0.5;return a.volume!==0.5}catch(e){return false}})();
 let somMudo=localStorage.getItem('ms_som_mudo')==='1';
 let somDesbloqueado=false;
+let conviteSomDispensado=false;
 let trilhaDesejada='00_capa';
 let trilhaTocando='';
 let ambTocando='';
@@ -270,6 +286,7 @@ function criaDeck(slug,volAlvoMax){
 }
 
 function mostraToastTrilha(slug,convite=false){
+  if(convite&&conviteSomDispensado) return;
   const info=CATALOGO_TRILHAS[slug]||CATALOGO_TRILHAS['00_capa'];
   const ambInfo=CATALOGO_AMBIENTES[info.amb];
   const sufixoAmb=ambInfo?(' • '+ambInfo.n):'';
@@ -278,15 +295,14 @@ function mostraToastTrilha(slug,convite=false){
     somToast.classList.add('convite','visivel');
     toastCena.textContent='Tocar trilha e ambiente da leitura';
     toastFaixa.textContent=info.c+sufixoAmb;
-    toastAcao.hidden=true;
+    timerToast=setTimeout(()=>somToast.classList.remove('visivel'),6500);
     return;
   }
   somToast.classList.remove('convite');
   toastCena.textContent=info.c;
   toastFaixa.textContent=info.t+(ambInfo?(' • '+ambInfo.n):(' — '+info.a));
-  toastAcao.hidden=false;
   somToast.classList.add('visivel');
-  timerToast=setTimeout(()=>somToast.classList.remove('visivel'),4600);
+  timerToast=setTimeout(()=>somToast.classList.remove('visivel'),3800);
 }
 
 function atualizaUiSom(){
@@ -294,7 +310,7 @@ function atualizaUiSom(){
   btnSom.setAttribute('aria-pressed',ativo?'true':'false');
   document.body.classList.toggle('som-tocando',ativo);
   if(somMudo) somToast.classList.remove('visivel','convite');
-  else if(!somDesbloqueado) mostraToastTrilha(trilhaDesejada,true);
+  else if(!somDesbloqueado&&!conviteSomDispensado) mostraToastTrilha(trilhaDesejada,true);
 }
 
 function avancaDeck(atual,saindo,passoUp,passoDown){
@@ -381,20 +397,9 @@ function defineTrilhaCena(slug){
   if(!slug||!CATALOGO_TRILHAS[slug]) return;
   if(slug===trilhaDesejada&&(!somDesbloqueado||slug===trilhaTocando)) return;
   trilhaDesejada=slug;
-  if(!somDesbloqueado){
-    if(!somMudo) mostraToastTrilha(slug,true);
-    return;
-  }
-  if(somMudo) return;
+  if(!somDesbloqueado||somMudo) return;
   clearTimeout(timerDebounce);
   timerDebounce=setTimeout(()=>trocaParaTrilha(trilhaDesejada,true),350);
-}
-
-function desbloqueiaAudio(){
-  if(somDesbloqueado||somMudo) return;
-  somDesbloqueado=true;
-  garanteContextoAtivo();
-  trocaParaTrilha(trilhaDesejada,true);
 }
 
 btnSom.onclick=(e)=>{
@@ -403,6 +408,7 @@ btnSom.onclick=(e)=>{
   if(!ativo){
     somMudo=false;
     somDesbloqueado=true;
+    conviteSomDispensado=true;
     localStorage.setItem('ms_som_mudo','0');
     garanteContextoAtivo();
     trocaParaTrilha(trilhaDesejada,true);
@@ -416,6 +422,11 @@ btnSom.onclick=(e)=>{
 
 toastAcao.onclick=(e)=>{
   e.stopPropagation();
+  if(!somDesbloqueado){
+    conviteSomDispensado=true;
+    somToast.classList.remove('visivel','convite');
+    return;
+  }
   somMudo=true;
   localStorage.setItem('ms_som_mudo','1');
   atualizaUiSom();
@@ -424,6 +435,7 @@ toastAcao.onclick=(e)=>{
 
 somToast.onclick=()=>{
   somMudo=false;
+  conviteSomDispensado=true;
   localStorage.setItem('ms_som_mudo','0');
   if(!somDesbloqueado){
     somDesbloqueado=true;
@@ -431,13 +443,6 @@ somToast.onclick=()=>{
     trocaParaTrilha(trilhaDesejada,true);
   }
 };
-
-for(const ev of ['click','keydown','touchend']){
-  addEventListener(ev,(e)=>{
-    if(e.target&&e.target.closest&&e.target.closest('#btnSom,#toastAcao,#somToast')) return;
-    if(!somDesbloqueado&&!somMudo) desbloqueiaAudio();
-  },{passive:true});
-}
 
 rola();
 atualizaUiSom();
